@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Claims Portal</title>
+  <meta name="description" content="A sleek, Apple-inspired Customer Claims Portal Portal with a focused, two-pane layout." />
+  <style>    :root {
+      --bg: #0b0b0c;
+      --text: #0c0c0d;
+      --subtle: #595a5e;
+      --card: #ffffff;
+      --hairline: rgba(0,0,0,0.08);
+      --muted: #86868b;
+      --accent: #0a84ff;
+      --accent-2: #8e8e93;
+      --success: #34c759; /* green */
+      --progress: #ff9f0a; /* orange */
+      --danger: #ff453a; /* red */
+      --radius: 18px;
+      --shadow: 0 24px 60px -28px rgba(0,0,0,0.35);
+    }
+    /* Light theme overrides */
+    :root[data-theme="light"] {
+      --bg: #f7f7f8;
+      --text: #0c0c0d;
+      --subtle: #6b6c70;
+      --card: #ffffff;
+      --hairline: rgba(0,0,0,0.12);
+      --muted: #6b6c70;
+      --shadow: 0 20px 50px -30px rgba(0,0,0,0.25);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0b0c;
+        --text: #f5f6f7;
+        --subtle: #c9cacf;
+        --card: rgba(255,255,255,0.07);
+        --hairline: rgba(255,255,255,0.12);
+        --muted: #a3a4a9;
+        --accent: #0a84ff;
+        --accent-2: #8e8e93;
+        --shadow: 0 30px 80px -40px rgba(0,0,0,0.65);
+      }
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font: 400 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .bg-orb{ position:fixed; inset:-20vmax -20vmax auto auto; width:60vmax; height:60vmax; pointer-events:none; background: radial-gradient(50% 50% at 50% 50%, rgba(10,132,255,0.25) 0%, rgba(10,132,255,0) 60%), radial-gradient(40% 40% at 70% 30%, rgba(88,86,214,0.18) 0%, rgba(88,86,214,0) 60%), radial-gradient(30% 30% at 30% 70%, rgba(52,199,89,0.18) 0%, rgba(52,199,89,0) 60%); filter: blur(30px) saturate(120%); z-index:0; }
+    .wrap{ max-width:1200px; margin:0 auto; padding:clamp(20px,4vw,48px); position:relative; z-index:1; }
+
+    /* Header */
+    .header{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0 28px; }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .logo{ width:36px; height:36px; border-radius:12px; background:linear-gradient(180deg,#1c1c1e,#0f0f10); border:1px solid var(--hairline); display:grid; place-items:center; box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
+    .logo svg{ width:18px; height:18px; opacity:.9; }
+    .brand-title{ font-weight:600; letter-spacing:-.01em; }
+    .status-pill{ font-size:12px; padding:6px 10px; border-radius:999px; color:#fff; background:linear-gradient(90deg,var(--accent),#62a5ff); border:1px solid rgba(255,255,255,.2); }
+    .actions{ display:flex; align-items:center; gap:12px; }
+    .toggle-pill{ display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:var(--card); color:var(--text); border:1px solid var(--hairline); cursor:pointer; }
+    .toggle-pill:hover{ box-shadow: 0 0 0 6px rgba(10,132,255,.07); }
+    .toggle-pill svg{ width:16px; height:16px; }
+    .icon-sun, .icon-moon{ display:none; }
+    :root[data-theme="light"] .icon-sun{ display:block; }
+    :root[data-theme="dark"] .icon-moon{ display:block; }
+
+    /* Split grid (1/3 : 2/3) */
+    .split{ display:grid; grid-template-columns: 1fr 2fr; gap:22px; align-items:stretch; }
+    @media (max-width: 980px){ .split{ grid-template-columns: 1fr; } }
+
+    .card{ background:var(--card); backdrop-filter: blur(18px) saturate(120%); border:1px solid var(--hairline); box-shadow:var(--shadow); border-radius:var(--radius); padding:clamp(18px,3.2vw,26px); }
+
+    /* LHS status */
+    .panel-title{ margin:0 0 10px; font-size:16px; letter-spacing:-.01em; }
+    .vsteps{ display:grid; gap:12px; }
+    .vstep{ position:relative; padding:12px 12px 12px 44px; border:1px solid var(--hairline); border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)); }
+    .vstep:before{ content:""; position:absolute; left:14px; top:50%; transform:translateY(-50%); width:18px; height:18px; border-radius:999px; border:1px solid var(--hairline); background:#0f0f11; box-shadow: inset 0 0 0 4px #1b1c1e; }
+    .vstep.ok:before{ background: radial-gradient(circle at 50% 50%, var(--success) 0 52%, #0f0f11 53% 100%); }
+    .vstep.progress:before{ background: radial-gradient(circle at 50% 50%, var(--progress) 0 52%, #0f0f11 53% 100%); }
+    .vstep.todo:before{ background: radial-gradient(circle at 50% 50%, var(--danger) 0 52%, #0f0f11 53% 100%); }
+    .vstep h4{ margin:0; font-size:14px; font-weight:600; letter-spacing:-.01em; }
+    .vstep p{ margin:2px 0 0; color:var(--muted); font-size:12.5px; }
+
+    /* RHS containers */
+    .title{ font-weight:700; letter-spacing:-.02em; line-height:1.05; margin:0; font-size: clamp(24px, 5vw, 40px); text-align:center; }
+    .primary{ display:inline-grid; place-items:center; padding:14px 18px; min-width: 220px; background:linear-gradient(180deg,#0a84ff,#0566c4); color:#fff; border:none; border-radius:12px; font-weight:600; letter-spacing:.01em; cursor:pointer; box-shadow: 0 6px 20px -8px rgba(10,132,255,.6); transition: transform .12s ease, filter .2s ease; }
+    .primary:active{ transform: translateY(1px); }
+    .tiny{ color:var(--muted); font-size:12.5px; text-align:center; }
+    .primary.is-disabled{ filter: saturate(60%) brightness(0.9); opacity:.65; cursor:not-allowed; }
+
+    /* Dropzone */
+    .dz-wrap{ display:grid; gap:16px; text-align:center; }
+    .dropzone{ border:1px dashed var(--hairline); border-radius: calc(var(--radius) - 4px); padding: clamp(24px, 4vw, 40px); display:grid; place-items:center; gap: 12px; transition: 220ms ease; cursor: pointer; outline: none; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0)); }
+    .dropzone:hover, .dropzone:focus { border-color: rgba(10,132,255,.35); box-shadow: 0 0 0 8px rgba(10,132,255,.08); }
+    .dropzone.drag { border-color: var(--accent); box-shadow: 0 0 0 10px rgba(10,132,255,.12); transform: translateY(-1px); }
+    .dz-icon { width: 46px; height: 46px; opacity: .9; }
+    .dz-title { font-weight: 600; font-size: clamp(16px, 2vw, 18px); }
+    .dz-help { color: var(--muted); font-size: 13px; }
+    .dz-cta { font-size: 14px; text-decoration: underline; color: var(--accent); }
+
+    /* Inline upload success (inside dropzone section) */
+    .inline-success { display:flex; gap:12px; align-items:center; text-align:left; border:1px solid var(--hairline); border-radius:12px; padding:12px; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0)); }
+    .file-icon { width:42px; height:42px; border-radius:10px; border:1px dashed var(--hairline); display:grid; place-items:center; color: var(--accent-2); flex:0 0 auto; }
+    .inline-title { font-weight:600; }
+    .inline-sub { color: var(--muted); font-size:12.5px; margin-top:2px; }
+    .inline-thumb { width:42px; height:42px; border-radius:10px; object-fit:cover; border:1px solid var(--hairline); display:none; }
+
+    /* Processing note near submit */
+    .processing { display:none; justify-content:center; align-items:center; gap:8px; color: var(--muted); font-size:13px; }
+    .processing .spinner { width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.25); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Product picker (cells) */
+    .picks{ display:grid; gap:10px; max-height: 260px; overflow:auto; }
+    .pick{ position:relative; display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--hairline); border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)); cursor:pointer; text-align:left; color: var(--text); }
+    .pick:focus{ outline: none; box-shadow: 0 0 0 6px rgba(10,132,255,.08); }
+    .pick .dot{ width:18px; height:18px; border-radius:50%; border:1px solid var(--hairline); box-shadow: inset 0 0 0 4px rgba(0,0,0,.15); background: var(--card); }
+    .pick.selected{ border-color: rgba(10,132,255,.35); }
+    .pick.selected .dot{ background: radial-gradient(circle at 50% 50%, var(--accent) 0 52%, transparent 53% 100%); }
+    .pick .name{ flex:1; color: var(--text); font-size:14px; line-height:1.4; letter-spacing:-.01em; white-space:normal; word-break:break-word; }
+    .error-msg{ color: var(--danger); }
+
+    /* Final notice */
+    .notice{ border:1px solid var(--hairline); border-radius:12px; padding:18px; background: var(--card); }
+    .notice h2{ margin:0 0 8px; font-size:20px; letter-spacing:-.01em; }
+    .notice.success h2{ color: var(--success); }
+    .notice.error h2{ color: var(--danger); }
+
+    /* Toast */
+    .toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%) translateY(-10px); padding: 10px 14px; border-radius: 999px; color:#fff; border:1px solid rgba(255,255,255,.25); backdrop-filter: blur(12px) saturate(120%); box-shadow: var(--shadow); font-size:13.5px; opacity:0; transition: opacity .18s ease, transform .18s ease; z-index: 9999; pointer-events:none; }
+    .toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+    .toast.ok { background: linear-gradient(180deg, rgba(52,199,89,.95), rgba(35,160,70,.95)); }
+    .toast.error { background: linear-gradient(180deg, rgba(255,69,58,.95), rgba(215,50,45,.95)); }
+
+</style>
+</head>
+<body>
+  <div class="bg-orb" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="header" aria-label="Header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M12 3c2.5 0 4.5 2 4.5 4.5S14.5 12 12 12s-4.5-2-4.5-4.5S9.5 3 12 3Z"/>
+            <path d="M6.2 20.5c-.2-.5-.2-1.1 0-1.6 1.3-3.1 3.8-5.2 5.8-5.2s4.5 2.1 5.8 5.2c.2.5.2 1.1 0 1.6-1.2.8-3.7.5-5.8.5s-4.6.3-5.8-.5Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Customer Claims Portal</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:-2px"> Get support for your products quickly and easily </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="themeToggle" class="toggle-pill" type="button" aria-label="Toggle theme" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z"/>
+          </svg>
+        </button>
+        <div class="status-pill" aria-live="polite">Beta</div>
+      </div>
+    </header>
+
+    <section class="split" aria-label="Two-pane layout">
+      <aside class="card" aria-label="Status">
+        <h3 class="panel-title">Status</h3>
+        <div class="vsteps">
+          <div id="s1" class="vstep">
+            <h4>Workflow started</h4>
+            <p>Session initialised.</p>
+          </div>
+          <div id="s2" class="vstep">
+            <h4>File upload</h4>
+            <p>Drag & drop or choose.</p>
+          </div>
+          <div id="s3" class="vstep todo">
+            <h4>Submit issue</h4>
+            <p>Provide summary & context.</p>
+          </div>
+          <div id="s4" class="vstep">
+            <h4>Complete</h4>
+            <p>Receive confirmation.</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="card" aria-label="Workflow panel">
+        <section id="page-home" aria-label="Home" class="dz-wrap">
+          <h1 class="title">Customer Claims Portal</h1>
+          <div style="display:flex; justify-content:center; margin-top:12px">
+            <button id="btn-new" class="primary" type="button">New Request</button>
+          </div>
+          <div class="tiny">Start a secure, guided claim in a few steps.</div>
+        </section>
+
+        <section id="page-upload" aria-label="Upload file" class="dz-wrap" style="display:none">
+          <h1 class="title">Upload your Invoice</h1>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop file or choose a file">
+            <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M12 16V7"/>
+              <path d="M8.5 10.5 12 7l3.5 3.5"/>
+              <rect x="3" y="16" width="18" height="5" rx="2"/>
+            </svg>
+            <div class="dz-title">Drag & drop your file</div>
+            <div class="dz-help">PDF, PNG or JPG up to 10MB</div>
+            <div class="dz-cta">or choose a file</div>
+            <input id="fileInput" type="file" accept="application/pdf,image/*" hidden />
+          </div>
+          <div id="inline-success" class="inline-success" style="display:none">
+            <div class="file-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3h7l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M13 3v5h5"/></svg>
+            </div>
+            <img id="inline-preview" alt="Selected preview" class="inline-thumb" style="display:none" />
+            <div>
+              <div id="inline-title" class="inline-title">File selected</div>
+              <div id="inline-filename" class="inline-sub"></div>
+            </div>
+          </div>
+          <button id="submitUpload" class="primary" type="button" disabled>Submit</button>
+          <div id="processingNote" class="processing" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <div>Processing, please wait .. </div>
+          </div>
+        </section>
+        <section id="page-review" aria-label="Review summary" style="display:none">
+          <h1 class="title">Review & confirm</h1>
+          <div style="display:grid; gap:12px; margin-top:14px">
+            <div id="uploaded-file-card" style="border:1px solid var(--hairline); border-radius:12px; padding:14px; display:none">
+              <div style="font-weight:600; margin-bottom:10px">Uploaded file</div>
+              <div style="display:flex; gap:12px; align-items:center">
+                <img id="out-preview" alt="Uploaded preview" style="width:120px; height:90px; border-radius:10px; object-fit:cover; display:none; border:1px solid var(--hairline)" />
+                <div id="out-icon" aria-hidden="true" style="width:120px; height:90px; border-radius:10px; border:1px dashed var(--hairline); display:none; display:grid; place-items:center; color:var(--accent-2);">
+                  <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3h7l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M13 3v5h5"/></svg>
+                </div>
+                <div>
+                  <div id="out-filename" style="font-weight:600; letter-spacing:-.01em"></div>
+                  <div style="color:var(--muted); font-size:12.5px">Preview shows for images; PDFs show an icon.</div>
+                </div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--hairline); border-radius:12px; padding:14px">
+              <div style="font-weight:600; margin-bottom:6px">Invoice Summary</div>
+              <div id="out-summary" style="color:var(--muted)"></div>
+            </div>
+            <div style="border:1px solid var(--hairline); border-radius:12px; padding:14px">
+              <div style="font-weight:600; margin-bottom:6px">Select Products</div>
+              <div id="products-list" class="picks"></div>
+              <div id="products-empty" class="tiny" style="display:none; text-align:left">No products detected.</div>
+              <div id="products-error" class="tiny error-msg" style="display:none; text-align:left">please select a product</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; justify-content:center; margin-top:16px">
+            <button id="btn-back" class="primary" type="button" style="background:linear-gradient(180deg,#8e8e93,#6c6c70)">Back</button>
+            <button id="btn-continue" class="primary is-disabled" type="button" aria-disabled="true">Submit</button>
+          </div>
+          <div id="result" class="tiny" style="text-align:left; white-space:pre-wrap; word-break:break-word; margin-top:8px; display:none;"></div>
+        </section>
+
+        <section id="page-success" aria-label="Success" style="display:none; text-align:center">
+          <div id="final-notice" class="notice success">
+            <h2 id="final-title">Success!</h2>
+            <p id="final-desc" style="margin:4px 0 0; color:var(--muted)">Success! Your claim has been submitted successfully.</p>
+            <div style="display:flex; gap:12px; justify-content:center; margin-top:16px">
+              <button id="btn-new-claim" class="primary" type="button">Start New Claim</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <div class="footer">@2025 - All Rights Reserved example@company.com</div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" style="display:none"></div>
+  <script>
+    const $ = (s)=>document.querySelector(s);
+    const dz = $('#dropzone');
+    const fi = $('#fileInput');
+    const submitBtn = $('#submitUpload');
+    const pageHome = $('#page-home');
+    const pageUpload = $('#page-upload');
+    const pageReview = $('#page-review');
+    const pageSuccess = $('#page-success');
+    const s1 = $('#s1'), s2 = $('#s2'), s3 = $('#s3'), s4 = $('#s4');
+    const resultEl = $('#result');
+    const toast = $('#toast');
+    let toastTimer;
+    const outSummary = $('#out-summary');
+    const uploadedCard = $('#uploaded-file-card');
+    const outPreview = $('#out-preview');
+    const outIcon = $('#out-icon');
+    const outFilename = $('#out-filename');
+    const inlineSuccess = $('#inline-success');
+    const inlinePreview = $('#inline-preview');
+    const inlineFilename = $('#inline-filename');
+    const inlineTitle = document.querySelector('#inline-title') || document.querySelector('.inline-title');
+    const btnNew = $('#btn-new');
+    const btnBack = $('#btn-back');
+    const btnContinue = $('#btn-continue');
+    const btnReset = $('#btn-reset');
+    const finalNotice = $('#final-notice');
+    const finalTitle = $('#final-title');
+    const finalDesc = $('#final-desc');
+    const btnNewClaim = $('#btn-new-claim');
+    const processingEl = $('#processingNote');
+    const productsList = $('#products-list');
+    const productsEmpty = $('#products-empty');
+    const productsError = $('#products-error');
+    const themeToggle = $('#themeToggle');
+
+    let selectedFile = null;
+    let resumeUrl = null;     // for first wait
+    let resumeUrl2 = null;    // for second wait (optional)
+    let previewUrl = null;    // object URL for image preview
+    let inlinePreviewUrl = null; // object URL for inline preview
+    let starting = false;
+    let selectedProduct = null;
+    const enableSubmit = ()=>{ submitBtn.disabled = !selectedFile; };
+
+    if(dz && fi){
+      dz.addEventListener('click', () => fi.click());
+      dz.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); fi.click(); }});
+      ['dragenter','dragover'].forEach(ev=> dz.addEventListener(ev, (e)=>{ e.preventDefault(); e.stopPropagation(); dz.classList.add('drag'); }));
+      ['dragleave','drop'].forEach(ev=> dz.addEventListener(ev, (e)=>{ e.preventDefault(); e.stopPropagation(); dz.classList.remove('drag'); }));
+      const showInlineSelected = (f)=>{
+        if(!f || !inlineSuccess) return;
+        if (inlineTitle) inlineTitle.textContent = 'File selected';
+        if (inlineFilename) inlineFilename.textContent = f.name || '1 file';
+        if(/^image\//i.test(f.type)){
+          if (inlinePreviewUrl) { try { URL.revokeObjectURL(inlinePreviewUrl); } catch(e){} }
+          inlinePreviewUrl = URL.createObjectURL(f);
+          if (inlinePreview) { inlinePreview.src = inlinePreviewUrl; inlinePreview.style.display = ''; }
+        } else {
+          if (inlinePreview) { inlinePreview.style.display = 'none'; }
+          if (inlinePreviewUrl) { try { URL.revokeObjectURL(inlinePreviewUrl); } catch(e){} inlinePreviewUrl = null; }
+        }
+        inlineSuccess.style.display = '';
+      };
+      dz.addEventListener('drop', (e)=>{ const f = e.dataTransfer?.files?.[0]; if(f){ selectedFile = f; enableSubmit(); showInlineSelected(f); notify('File selected: '+ (f.name||'1 file'), 'ok', 1400); }});
+      fi.addEventListener('change', (e)=>{ const f = e.target.files?.[0]; if(f){ selectedFile = f; enableSubmit(); showInlineSelected(f); notify('File selected: '+ (f.name||'1 file'), 'ok', 1400); }});
+    }
+
+    const showResult = (obj, isError=false)=>{
+      if(!resultEl) return;
+      resultEl.style.display = 'block';
+      resultEl.style.color = isError ? '#ff453a' : 'var(--muted)';
+      try { resultEl.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); }
+      catch { resultEl.textContent = String(obj); }
+    };
+
+    const notify = (text, type='ok', ms=2800)=>{
+      if(!toast) return;
+      toast.style.display = 'block';
+      void toast.offsetHeight;
+      toast.textContent = text;
+      toast.className = `toast ${type} show`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>{ toast.classList.remove('show'); }, ms);
+    };
+
+    const setProcessing = (on)=>{
+      if(!processingEl) return;
+      processingEl.style.display = on ? 'flex' : 'none';
+    };
+
+    const setSubmitEnabled = (enabled)=>{
+      if(!btnContinue) return;
+      if(enabled){
+        btnContinue.classList.remove('is-disabled');
+        btnContinue.removeAttribute('aria-disabled');
+      } else {
+        btnContinue.classList.add('is-disabled');
+        btnContinue.setAttribute('aria-disabled','true');
+      }
+    };
+
+    const goto = (page)=>{
+      pageHome.style.display = page==='home' ? '' : 'none';
+      pageUpload.style.display = page==='upload' ? '' : 'none';
+      pageReview.style.display = page==='review' ? '' : 'none';
+      pageSuccess.style.display = page==='success' ? '' : 'none';
+    };
+
+    goto('home');
+
+    (function(){
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const saved = localStorage.getItem('theme');
+      const initial = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', initial);
+      themeToggle?.setAttribute('aria-pressed', initial === 'dark');
+    })();
+    themeToggle?.addEventListener('click', ()=>{
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      themeToggle.setAttribute('aria-pressed', next === 'dark');
+    });
+
+    async function startWorkflow(){
+      if(resumeUrl || starting) return;
+      starting = true;
+      try {
+        const resp = await fetch('/api/start-workflow', { method:'POST' });
+        let data, text;
+        try { data = await resp.json(); } catch { text = await resp.text(); }
+        if(!resp.ok) throw new Error(`Start failed: ${resp.status}${text ? ' ' + text : ''}`);
+        resumeUrl = data?.resumeUrl;
+        if(!resumeUrl) throw new Error('Missing resumeUrl in response');
+        s1?.classList.add('ok');
+        s2?.classList.add('progress');
+      } catch(err){
+        console.error('startWorkflow error', err);
+        showResult({ error: String(err) }, true);
+        throw err;
+      } finally {
+        starting = false;
+      }
+    }
+
+    btnNew?.addEventListener('click', async ()=>{
+      try {
+        await startWorkflow();
+        s1.classList.remove('progress','todo'); s1.classList.add('ok');
+        s2.classList.remove('ok','todo'); s2.classList.add('progress');
+        s3.classList.remove('ok'); s3.classList.add('todo');
+        goto('upload');
+      } catch(err){
+        notify('Could not start session', 'error');
+      }
+    });
+
+    async function uploadToWorkflow(file){
+      const fd = new FormData();
+      fd.append('file', file);
+      const resp = await fetch(`/api/resume-workflow?resumeUrl=${encodeURIComponent(resumeUrl)}`, {
+        method:'POST',
+        body: fd
+      });
+      if(!resp.ok){
+        const t = await resp.text();
+        throw new Error(`Upload failed: ${resp.status} ${t}`);
+      }
+      const raw = await resp.json().catch(async ()=>({ raw: await resp.text()}));
+      const item = Array.isArray(raw) ? (raw[0]?.json ?? raw[0]) : (raw.json ?? raw);
+      return item;
+    }
+
+    const isImageFile = (file)=> !!file && /^image\//i.test(file.type);
+
+    submitBtn?.addEventListener('click', async ()=>{
+      if(!selectedFile) return;
+      submitBtn.disabled = true;
+      setProcessing(true);
+      try {
+        await startWorkflow();
+        s2.classList.remove('progress'); s2.classList.add('ok');
+        s3.classList.remove('todo'); s3.classList.add('progress');
+
+        const data = await uploadToWorkflow(selectedFile);
+
+        if (uploadedCard) {
+          if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch(e){} }
+          outFilename.textContent = selectedFile?.name || 'uploaded file';
+          if (isImageFile(selectedFile)) {
+            previewUrl = URL.createObjectURL(selectedFile);
+            outPreview.src = previewUrl;
+            outPreview.style.display = '';
+            outIcon.style.display = 'none';
+          } else {
+            outPreview.style.display = 'none';
+            outIcon.style.display = '';
+          }
+          uploadedCard.style.display = '';
+        }
+        if (inlineSuccess) {
+          if (inlineTitle) inlineTitle.textContent = 'File uploaded successfully';
+          if (inlineFilename) inlineFilename.textContent = selectedFile?.name || 'uploaded file';
+          inlineSuccess.style.display = '';
+        }
+
+        outSummary.textContent = data?.summary ?? '�';
+        const normalizeProducts = (v)=>{
+          if(Array.isArray(v)) return v;
+          if(v && typeof v==='object'){
+            if(Array.isArray(v.products)) return v.products;
+            const keys = Object.keys(v).filter(k=>/^products/i.test(k));
+            if(keys.length) return keys.map(k=> v[k]).filter(Boolean);
+          }
+          if(typeof v==='string'){
+            if(/^\s*\[/.test(v)){
+              try { const arr = JSON.parse(v); if(Array.isArray(arr)) return arr; } catch {}
+            }
+            if(v.includes('\n')) return v.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+            if(v.includes(';')) return v.split(/\s*;\s*/).map(s=>s.trim()).filter(Boolean);
+            const parts = [];
+            const re = /(.*?\b\d+(?:\.\d+)?\s?(?:g|kg|ml|l|L|pcs|pack|box)\b)/g;
+            let m; let any=false;
+            while((m = re.exec(v)) !== null){ parts.push(m[1].trim()); any=true; }
+            if(any) return parts.filter(Boolean);
+            return v.split(/,\s+(?=[A-Z])/).map(s=>s.trim()).filter(Boolean);
+          }
+          return [];
+        };
+        const products = normalizeProducts(data?.products);
+        selectedProduct = null;
+        setSubmitEnabled(false);
+        if(productsList){
+          productsList.innerHTML = '';
+          if(!products.length){
+            if(productsEmpty) productsEmpty.style.display = '';
+            if(productsError) productsError.style.display = 'none';
+          } else {
+            if(productsEmpty) productsEmpty.style.display = 'none';
+            if(productsError) productsError.style.display = 'none';
+            products.forEach((name)=>{
+              const row = document.createElement('button');
+              row.type = 'button';
+              row.className = 'pick';
+              row.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="name"></span>';
+              row.querySelector('.name').textContent = name;
+              row.addEventListener('click', ()=>{
+                selectedProduct = name;
+                setSubmitEnabled(true);
+                productsList.querySelectorAll('.pick').forEach(el=> el.classList.remove('selected'));
+                row.classList.add('selected');
+                if(productsError) productsError.style.display = 'none';
+              });
+              productsList.appendChild(row);
+            });
+          }
+        }
+        resumeUrl2 = data?.resumeUrl || null;
+
+        s3.classList.remove('progress'); s3.classList.add('ok');
+        goto('review');
+        notify('File uploaded successfully', 'ok', 3200);
+      } catch(err){
+        s3.classList.remove('progress');
+        showResult({ error: String(err) }, true);
+        notify('Upload failed', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        setProcessing(false);
+      }
+    });
+
+    btnBack?.addEventListener('click', ()=>{
+      selectedFile = null;
+      if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch(e){} previewUrl = null; }
+      enableSubmit();
+      s3.classList.remove('ok'); s3.classList.add('todo');
+      if (inlineSuccess) inlineSuccess.style.display = 'none';
+      if (inlinePreviewUrl) { try { URL.revokeObjectURL(inlinePreviewUrl); } catch(e){} inlinePreviewUrl = null; }
+      setProcessing(false);
+      goto('upload');
+    });
+
+    btnContinue?.addEventListener('click', async ()=>{
+      if(!resumeUrl2) { showResult({ error:'Missing next step URL' }, true); return; }
+      if(!selectedProduct){
+        if(productsError){ productsError.style.display = ''; }
+        notify('please select a product', 'error');
+        return;
+      }
+      btnContinue.setAttribute('disabled','true');
+      try{
+        s4.classList.add('progress');
+        const resp = await fetch(`/api/resume-workflow?resumeUrl=${encodeURIComponent(resumeUrl2)}`, {
+          method:'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ selectedProduct })
+        });
+        if(!resp.ok){
+          const t = await resp.text();
+          throw new Error(`Finalize failed: ${resp.status} ${t}`);
+        }
+        let payload = null; let text = '';
+        try { payload = await resp.json(); } catch { text = await resp.text(); }
+        const isSuccess = String(payload?.response || '').toLowerCase() === 'successful';
+        s4.classList.remove('progress');
+        if(isSuccess) s4.classList.add('ok');
+        if(finalNotice && finalTitle && finalDesc){
+          finalNotice.classList.remove('success','error');
+          if(isSuccess){
+            finalNotice.classList.add('success');
+            finalTitle.textContent = 'Success!';
+            finalDesc.textContent = 'Success! Your claim has been submitted successfully.';
+          } else {
+            finalNotice.classList.add('error');
+            finalTitle.textContent = 'Submission failed';
+            finalDesc.textContent = 'We could not submit your claim. Please try again.';
+          }
+        }
+        goto('success');
+      } catch(err){
+        s4.classList.remove('progress');
+        showResult({ error:String(err) }, true);
+      } finally {
+        btnContinue.removeAttribute('disabled');
+      }
+    });
+
+    btnNewClaim?.addEventListener('click', ()=>{
+      selectedFile = null;
+      resumeUrl = null;
+      resumeUrl2 = null;
+      starting = false;
+      if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch(e){} previewUrl = null; }
+      if (inlinePreviewUrl) { try { URL.revokeObjectURL(inlinePreviewUrl); } catch(e){} inlinePreviewUrl = null; }
+      enableSubmit();
+      if(inlineSuccess) inlineSuccess.style.display = 'none';
+      if(uploadedCard) uploadedCard.style.display = 'none';
+      if(productsList) productsList.innerHTML = '';
+      if(productsError) productsError.style.display = 'none';
+      [s1,s2,s3,s4].forEach(el=> el && el.classList.remove('ok','progress','todo'));
+      goto('home');
+    });
+  </script>
+</body>
+</html>
+<script>
+  // Status control helpers (non-intrusive)
+  (function(){
+    function applyStep(el, state){ if(!el) return; el.classList.remove('ok','progress','todo'); if(state) el.classList.add(state); }
+    function setStatus(stage){
+      if(stage==='home'){ applyStep(s1); applyStep(s2); applyStep(s3); applyStep(s4); return; }
+      if(stage==='upload'){ applyStep(s1,'ok'); applyStep(s2,'progress'); applyStep(s3,'todo'); applyStep(s4); return; }
+      if(stage==='review'){ applyStep(s1,'ok'); applyStep(s2,'ok'); applyStep(s3,'progress'); applyStep(s4); return; }
+      if(stage==='final-ok'){ applyStep(s1,'ok'); applyStep(s2,'ok'); applyStep(s3,'ok'); applyStep(s4,'ok'); return; }
+      if(stage==='final-error'){ applyStep(s1,'ok'); applyStep(s2,'ok'); applyStep(s3,'ok'); applyStep(s4,'todo'); return; }
+    }
+    function updateFromUI(){
+      if(!pageHome||!pageUpload||!pageReview||!pageSuccess) return;
+      if(pageHome.style.display!=='none') return setStatus('home');
+      if(pageUpload.style.display!=='none') return setStatus('upload');
+      if(pageReview.style.display!=='none') return setStatus('review');
+      if(pageSuccess.style.display!=='none'){
+        const ok = (document.getElementById('final-notice')||{}).classList?.contains('success');
+        return setStatus(ok ? 'final-ok' : 'final-error');
+      }
+    }
+    const obs = new MutationObserver(updateFromUI);
+    [pageHome,pageUpload,pageReview,pageSuccess, document.getElementById('final-notice')].forEach(el=>{ if(el) obs.observe(el,{ attributes:true, attributeFilter:['style','class']}); });
+    window.addEventListener('load', updateFromUI);
+    // Also hook primary nav buttons
+    document.getElementById('btn-new')?.addEventListener('click', ()=> setTimeout(updateFromUI, 0));
+    document.getElementById('btn-back')?.addEventListener('click', ()=> setTimeout(updateFromUI, 0));
+  })();
+</script>
